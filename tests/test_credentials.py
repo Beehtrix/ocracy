@@ -333,7 +333,10 @@ def test_an_empty_key_is_a_store_miss_not_a_value_error():
     assert run.calls == []
 
 
-def test_an_empty_key_does_not_stop_an_optional_chain():
+def test_an_empty_key_does_not_stop_an_optional_chain(monkeypatch):
+    # The provider's own variable is checked before the names given, so it must
+    # be clear for the empty key to be the only reason nothing resolves.
+    monkeypatch.delenv("OCR_SPACE_API_KEY", raising=False)
     run = _fake_security({})
     assert resolve_credential(
         "ocr-space", env_var=["", "NOT_SET_ANYWHERE"], store=KeychainStore("", run=run), required=False
